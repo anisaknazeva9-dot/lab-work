@@ -63,7 +63,17 @@ class EligibilityRuleGroup(CustomerEligibilityRule):
 
 class ChannelEligibilityRule(CustomerEligibilityRule):
     def __init__(self, allowed_channels):
-        raise NotImplementedError("ЛР6: реализуйте ChannelEligibilityRule.__init__ по TASK.md")
+        # Сохранить независимый набор разрешённых каналов.
+        self._allowed_channels = frozenset(allowed_channels)
+
+        # Проверить, что указаны только поддерживаемые каналы.
+        for channel in self._allowed_channels:
+            choice(channel, ("POS", "ONLINE"), "INVALID_CONFIG")
 
     def check(self, entity, context):
-        raise NotImplementedError("ЛР6: реализуйте ChannelEligibilityRule.check по TASK.md")
+        # Запретить операцию, если канал не входит в разрешённый набор.
+        if context.channel not in self._allowed_channels:
+            return CheckResult(False, "CUSTOMER_CHANNEL_DENIED")
+
+        # Разрешить операцию, если канал подходит.
+        return CheckResult(True)
