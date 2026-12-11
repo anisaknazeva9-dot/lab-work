@@ -63,9 +63,11 @@ class EligibilityRuleGroup(CustomerEligibilityRule):
 
 class ChannelEligibilityRule(CustomerEligibilityRule):
     def __init__(self, allowed_channels):
-        # Сохранить независимый набор разрешённых каналов.
-        self._allowed_channels = frozenset(allowed_channels)
-
+        # Преобразовать каналы в множество и обработать неверную конфигурацию.
+        try:
+            self._allowed_channels = frozenset(allowed_channels)
+        except TypeError:
+            raise DomainError("INVALID_CONFIG") from None
         # Проверить, что указаны только поддерживаемые каналы.
         for channel in self._allowed_channels:
             choice(channel, ("POS", "ONLINE"), "INVALID_CONFIG")
